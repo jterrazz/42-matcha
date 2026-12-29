@@ -3,9 +3,9 @@ import matchaAPI from "../../services/matcha-api";
 const state = {
   me: {
     infos: null,
-    likedBy: null,
-    seenBy: null,
-    contacts: null
+    likedBy: [],
+    seenBy: [],
+    contacts: []
   }
 };
 
@@ -17,7 +17,7 @@ const actions = {
     commit("setMeInfos", userData);
   },
   async fetchMeIfNeeded({ state, commit }, forceFetch = false) {
-    if (!state.infos || forceFetch) {
+    if (!state.me.infos || forceFetch) {
       const { data: userData } = await matchaAPI.getMe();
       commit("setMeInfos", userData);
     }

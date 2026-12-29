@@ -1,24 +1,14 @@
 # 42-matcha
 
-## Project setup
-```
-yarn install
-```
+Use Node.js 24 and Yarn Classic. Run these commands from the web directory.
 
-### Compiles and hot-reloads for development
-```
+```sh
+yarn install --frozen-lockfile
 yarn serve
 ```
 
-### Compiles and minifies for production
-```
-yarn build
-```
+Open http://localhost:8080 to use the bundled sample data. The development server
+and the built client both serve the fixtures from `public/dummy-api`.
 
-### Lints and fixes files
-```
-yarn lint
-```
-
-### Customize configuration
-See [Configuration Reference](https://cli.vuejs.org/config/).
+Use `yarn lint` to check the client and `yarn build` to compile the production bundle.
+The server hosting the bundle must fall back to `index.html` for client routes.

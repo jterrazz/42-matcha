@@ -1,5 +1,5 @@
-import validator from 'validator';
-import nodeMailer from 'nodemailer';
+const validator = require('validator');
+const nodeMailer = require('nodemailer');
 
 /**
  * POST /contact

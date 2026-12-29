@@ -15,15 +15,15 @@ Meet and chat with amazing people in your area with this open source web app.
 - `docker`
 
 Start the app
-docker-compose up
+cd api && docker compose up
 
 ### Development environment
-Requires `NodesJS >=10.16` and `MongoDB` (can be started in `docker`)
+Use Node.js 24 and Yarn Classic. The API uses MongoDB 8 for local development.
 
 # /web
 yarn # Install dependencies
-yarn serve # Hot reload API
-yarn lint # Lint with autofix
+yarn serve # Start the Vite development server
+yarn lint # Check client source files
 
 ## Implementation
 

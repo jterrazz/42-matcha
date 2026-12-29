@@ -1,7 +1,11 @@
 <template>
   <section class="bg-white overflow-hidden rounded border">
     <CenterImage :src="images[0]" square>
-      <Like :amount="nbLikes" class="position-absolute" style="bottom: 10px; right: 10px;" />
+      <Like
+        :amount="nbLikes"
+        class="position-absolute"
+        style="bottom: 10px; right: 10px"
+      />
     </CenterImage>
 
     <div class="p-3 bg-white border-top">
@@ -9,7 +13,9 @@
       <p>{{ biography }}</p>
 
       <div class="text-right text-muted">
-        <router-link :to="{ name: 'user', params: { username } }">My profile</router-link>
+        <router-link :to="{ name: 'user', params: { username } }"
+          >My profile</router-link
+        >
       </div>
     </div>
   </section>
@@ -23,12 +29,12 @@ export default {
   name: "MePreview",
   components: { Like, CenterImage },
   props: {
-    firstName: String,
-    lastName: String,
-    biography: String,
-    images: Array,
-    username: String,
-      nbLikes: Number
+    firstName: { type: String, default: "" },
+    lastName: { type: String, default: "" },
+    biography: { type: String, default: "" },
+    images: { type: Array, default: () => [] },
+    username: { type: String, default: "" },
+    nbLikes: { type: Number, default: 0 }
   }
 };
 </script>

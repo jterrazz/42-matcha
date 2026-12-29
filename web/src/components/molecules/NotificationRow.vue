@@ -1,6 +1,8 @@
 <template>
   <div>
-    <div><b>{{ type }}</b></div>
+    <div>
+      <b>{{ type }}</b>
+    </div>
     <div>{{ text }}</div>
   </div>
 </template>
@@ -9,8 +11,8 @@
 export default {
   name: "NotificationRow",
   props: {
-    type: String,
-      text: String
+    type: { type: String, default: "" },
+    text: { type: String, default: "" }
   }
 };
 </script>

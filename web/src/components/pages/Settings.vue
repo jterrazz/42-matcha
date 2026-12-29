@@ -5,15 +5,15 @@
 </template>
 
 <script>
-  import { mapState } from "vuex";
+import { mapState } from "vuex";
 
-  export default {
-      name: "SettingsPage",
-      computed: mapState({
-          me: state => state.auth.me.infos
-      }),
-      mounted() {
-          this.$store.dispatch("auth/fetchMeIfNeeded", true)
-      }
+export default {
+  name: "SettingsPage",
+  computed: mapState({
+    me: state => state.auth.me.infos
+  }),
+  mounted() {
+    this.$store.dispatch("auth/fetchMeIfNeeded", true);
   }
+};
 </script>

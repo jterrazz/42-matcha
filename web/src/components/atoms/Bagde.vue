@@ -9,27 +9,27 @@
 
 <script>
 export default {
-  name: "Badge",
+  name: "MatchaBadge",
   props: {
-      count: Number,
-      padding: Number
+    count: { type: Number, default: 0 },
+    padding: { type: Number, default: 0 }
   },
-    computed: {
-      style: function() {
-          return {
-              top: -this.padding + "px",
-              right: -this.padding + "px"
-          }
-      }
+  computed: {
+    style: function () {
+      return {
+        top: -this.padding + "px",
+        right: -this.padding + "px"
+      };
     }
-}
+  }
+};
 </script>
 
 <style>
-  .badge {
-    background: #f73859;
-    color: white;
-    font-size: 0.81rem !important;
-    padding: 4px !important;
-  }
+.badge {
+  background: #f73859;
+  color: white;
+  font-size: 0.81rem !important;
+  padding: 4px !important;
+}
 </style>

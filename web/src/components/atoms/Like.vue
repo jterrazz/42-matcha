@@ -7,9 +7,9 @@
 
 <script>
 export default {
-  name: "Like",
+  name: "MatchaLike",
   props: {
-    amount: Number
+    amount: { type: Number, default: 0 }
   }
 };
 </script>

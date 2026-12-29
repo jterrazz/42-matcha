@@ -1,13 +1,9 @@
 <template>
-  <router-link
-    :to="{ name: 'messages', params: { username: 'ok' } }"
-    class="d-block"
-  >
+  <router-link :to="{ name: 'message', params: { username } }" class="d-block">
     <li class="d-flex align-items-center">
       <CenterImage square class="rounded-circle overflow-hidden w-md" />
       <div class="mx-3">
-        <span>{{ name }}</span
-        ><br />
+        <span>{{ name }}</span><br />
         <span class="text-muted">{{ lastMessage }}</span>
       </div>
     </li>
@@ -20,8 +16,9 @@ export default {
   name: "ContactRow",
   components: { CenterImage },
   props: {
-    name: String,
-    lastMessage: String
+    username: { type: String, required: true },
+    name: { type: String, default: "" },
+    lastMessage: { type: String, default: "" }
   }
 };
 </script>

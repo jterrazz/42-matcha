@@ -1,10 +1,5 @@
 <template>
-  <b-navbar
-    fixed="top"
-    variant="white"
-    class="shadow-sm"
-    toggleable="lg"
-  >
+  <b-navbar fixed="top" variant="white" class="shadow-sm" toggleable="lg">
     <b-container>
       <b-collapse id="nav-  collapse" is-nav>
         <b-navbar-brand :to="{ name: 'home' }">Matcha</b-navbar-brand>
@@ -17,20 +12,27 @@
 
         <b-navbar-nav class="ml-auto">
           <b-nav-item-dropdown right>
-            <template slot="button-content">
+            <template #button-content>
               <Badge :count="notificationCount" :padding="7">
                 <img src="../../assets/bell.svg" alt="disconnect" height="20" />
               </Badge>
             </template>
             <div v-if="me">
-              <NotificationRow v-for="n in me.notifications" :key="n.id" v-bind="n"/>
+              <NotificationRow
+                v-for="n in me.notifications"
+                :key="n.id"
+                v-bind="n"
+              />
             </div>
           </b-nav-item-dropdown>
 
-          <b-nav-item-dropdown text="me" right>
-            <b-nav-item :to="{ name: 'user', params: { username: me.username } }">My Profile</b-nav-item>
+          <b-nav-item-dropdown v-if="me" text="me" right>
+            <b-nav-item
+              :to="{ name: 'user', params: { username: me.username } }"
+              >My Profile</b-nav-item
+            >
             <b-nav-item :to="{ name: 'settings' }">Settings</b-nav-item>
-            <b-nav-item :to="{ name: 'logout' }">Disconnect</b-nav-item>
+            <b-nav-item :to="{ name: 'login' }">Disconnect</b-nav-item>
           </b-nav-item-dropdown>
 
           <b-nav-item>
@@ -43,38 +45,39 @@
 </template>
 
 <script>
-  import { mapState } from "vuex";
-    import NotificationRow from "../../components/molecules/NotificationRow";
-    import Badge from "../../components/atoms/Bagde";
+import { mapState } from "vuex";
+import NotificationRow from "../../components/molecules/NotificationRow";
+import Badge from "../../components/atoms/Bagde";
 
-  export default {
-      name: "TheNavBar",
-      components: {
-          Badge, NotificationRow
-      },
-      data: function() {
-          return {
-              isAuthPage: ["login", "register"].indexOf(this.$route.name) >= 0
-          };
-      },
-      computed: {
-          ...mapState({
-              me: state => state.auth.me.infos
-          }),
-          notificationCount: function() {
-              if (!this.me) return 0;
-              return this.me.notifications.filter(el => !el.seen).length
-          }
-      }
-  };
+export default {
+  name: "TheNavBar",
+  components: {
+    Badge,
+    NotificationRow
+  },
+  data: function () {
+    return {
+      isAuthPage: ["login", "register"].indexOf(this.$route.name) >= 0
+    };
+  },
+  computed: {
+    ...mapState({
+      me: state => state.auth.me.infos
+    }),
+    notificationCount: function () {
+      if (!this.me) return 0;
+      return this.me.notifications.filter(el => !el.seen).length;
+    }
+  }
+};
 </script>
 
 <style>
-  .nav-link.dropdown-toggle {
-    display: flex;
-    align-items: center;
-  }
-  .dropdown-toggle::after {
-    display: none !important;
-  }
+.nav-link.dropdown-toggle {
+  display: flex;
+  align-items: center;
+}
+.dropdown-toggle::after {
+  display: none !important;
+}
 </style>
