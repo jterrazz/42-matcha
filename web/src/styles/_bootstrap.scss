@@ -1,3 +1,37 @@
+// Bootstrap 4 still calls the pre-2.0 Sass functions.
+@use "sass:math";
+@use "sass:color";
+
+@function abs($value) {
+  @return math.abs($value);
+}
+
+// The old helpers capped HSL lightness before converting back to RGB.
+@function lighten($color, $amount) {
+  $lightness: color.channel($color, "lightness", $space: hsl);
+  @return color.change($color, $lightness: math.clamp(0%, $lightness + $amount, 100%), $space: hsl);
+}
+
+@function darken($color, $amount) {
+  @return lighten($color, -$amount);
+}
+
+@function fade-in($color, $amount) {
+  @return color.adjust($color, $alpha: $amount);
+}
+
+@function red($value) {
+  @return color.channel($value, "red", $space: rgb);
+}
+
+@function green($value) {
+  @return color.channel($value, "green", $space: rgb);
+}
+
+@function blue($value) {
+  @return color.channel($value, "blue", $space: rgb);
+}
+
 @import 'variables.scss';
 
 @import 'bootstrap/scss/bootstrap.scss';
