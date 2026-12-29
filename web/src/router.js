@@ -1,5 +1,4 @@
-import Vue from "vue";
-import VueRouter from "vue-router";
+import { createRouter, createWebHistory } from "vue-router";
 
 import Home from "./components/pages/Home";
 import Login from "./components/pages/Login";
@@ -9,13 +8,16 @@ import Profile from "./components/pages/User";
 import Messages from "./components/pages/Messages";
 import Settings from "./components/pages/Settings";
 
-Vue.use(VueRouter);
-
 // TODO Add redirection if not logged to page
 const routes = [
   { path: "/", component: Home, name: "home" },
   { path: "/login", component: Login, name: "login", meta: { authPage: true } },
-  { path: "/register", component: Register, name: "register", meta: { authPage: true } },
+  {
+    path: "/register",
+    component: Register,
+    name: "register",
+    meta: { authPage: true }
+  },
   { path: "/discover", component: Search, name: "discover" },
   { path: "/search", component: Search, name: "search" },
   { path: "/users/:username", component: Profile, name: "user" },
@@ -24,26 +26,15 @@ const routes = [
   { path: "/settings", component: Settings, name: "settings" }
 ];
 
-const router = new VueRouter({ routes, mode: "history" });
+const router = createRouter({ routes, history: createWebHistory() });
 
-router.beforeEach((to, from, next) => {
-  const loggedIn = true
-  if (!to.matched.some(record => record.meta.authPage)) {
-    if (!loggedIn) {
-      return next({
-        name: "login",
-        query: {
-          redirect: to.fullPath
-        }
-      });
-    }
-  } else {
-    if (loggedIn) {
-      next({ name: "home" });
-    }
+router.beforeEach(to => {
+  const loggedIn = true;
+  const authPage = to.matched.some(record => record.meta.authPage);
+  if (!loggedIn && !authPage) {
+    return { name: "login", query: { redirect: to.fullPath } };
   }
-  // TODO Else check we are not logged + in auth page
-  next();
-})
+  if (loggedIn && authPage) return { name: "home" };
+});
 
 export default router;

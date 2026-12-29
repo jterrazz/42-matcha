@@ -12,21 +12,20 @@
         v-if="$route.name !== 'login'"
         :to="{ name: 'login' }"
         class="button__rounded--transparent button--white px-4"
-      >Login</b-nav-item
+        >Login</b-nav-item
       >
       <b-nav-item
         v-if="$route.name !== 'register'"
         :to="{ name: 'register' }"
         class="button__rounded--transparent button--white px-4"
-      >Register</b-nav-item
+        >Register</b-nav-item
       >
     </b-navbar-nav>
   </b-navbar>
 </template>
 
 <script>
-  export default {
-      name: "TheNavBarAuth",
-
-  }
+export default {
+  name: "TheNavBarAuth"
+};
 </script>

@@ -1,7 +1,6 @@
-version: '3'
 services:
   mongo:
-    image: mongo:4
+    image: mongo:8.0
     command: mongod --port 27020
     ports:
         - "27020:27020"

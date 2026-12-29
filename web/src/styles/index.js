@@ -1,4 +1,3 @@
-import Vue from "vue";
 import BootstrapVue from "bootstrap-vue";
 import { library } from "@fortawesome/fontawesome-svg-core";
 import { FontAwesomeIcon } from "@fortawesome/vue-fontawesome";
@@ -15,5 +14,7 @@ import "./sizes.scss";
 import "./texts.scss";
 
 library.add(faTwitter, faFacebook, faLinkedin);
-Vue.component("font-awesome-icon", FontAwesomeIcon);
-Vue.use(BootstrapVue);
+export default function installStyles(app) {
+  app.component("FontAwesomeIcon", FontAwesomeIcon);
+  app.use(BootstrapVue);
+}

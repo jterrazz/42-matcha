@@ -2,7 +2,7 @@
   <div class="d-flex">
     <input
       v-model="message"
-      style="flex: 1;"
+      style="flex: 1"
       class="mr-1 message-input rounded-max px-2"
       placeholder="New message"
       @keyup.enter="newMessage()"
@@ -14,11 +14,12 @@
 <script>
 export default {
   name: "MessageInput",
+  emits: ["new-message"],
   data: () => ({
     message: ""
   }),
   methods: {
-    newMessage: function() {
+    newMessage: function () {
       this.$emit("new-message", this.message);
       this.message = "";
     }

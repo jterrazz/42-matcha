@@ -3,7 +3,7 @@ import axios from "axios";
 class MatchaAPI {
   constructor() {
     this.api = axios.create({
-      baseURL: "http://localhost:8080/dummy-api"
+      baseURL: "/dummy-api"
     });
   }
 
@@ -11,11 +11,11 @@ class MatchaAPI {
    * Auth routes
    */
 
-  async login(credentials) {
+  async login() {
     return await this.api.get("/auth/login.json");
   }
 
-  async register(credentials) {
+  async register() {
     return await this.api.get("/auth/login.json");
   }
 
@@ -47,19 +47,19 @@ class MatchaAPI {
     return await this.api.get(`/messages/${username}.json`);
   }
 
-  async likeUser(username) {
-    return
+  async likeUser() {
+    return;
   }
 
   /*
    * Search routes
    */
 
-  async getSuggestions(params) {
+  async getSuggestions() {
     return await this.api.get(`/suggestions.json`);
   }
 
-  async search(params) {
+  async search() {
     return await this.api.get(`/search.json`);
   }
 }

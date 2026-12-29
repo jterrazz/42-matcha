@@ -8,7 +8,7 @@
 export default {
   name: "TextBubble",
   props: {
-    message: String,
+    message: { type: String, default: "" },
     me: Boolean
   }
 };

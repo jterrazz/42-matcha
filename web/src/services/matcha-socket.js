@@ -1,4 +1,4 @@
-import io from "socket.io-client";
+import { io } from "socket.io-client";
 
 class MatchaSocket {
   constructor(url) {
@@ -6,11 +6,11 @@ class MatchaSocket {
   }
 
   onMessage(cb) {
-    this.client.on('MESSAGE', msg => cb(msg))
+    this.client.on("MESSAGE", msg => cb(msg));
   }
 
   onNotification(cb) {
-    this.client.on('NOTIFICATION', notif => cb(notif))
+    this.client.on("NOTIFICATION", notif => cb(notif));
   }
 }
 

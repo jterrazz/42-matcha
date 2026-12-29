@@ -1,5 +1,5 @@
 <template>
-  <b-container class="px-lg-5 py-lg-4">
+  <b-container v-if="me.infos" class="px-lg-5 py-lg-4">
     <b-row>
       <b-col md="3">
         <MePreview v-bind="me.infos" />
@@ -21,10 +21,10 @@
         </div>
 
         <h2 class="mt-3 mb-2 title">They liked me</h2>
-        <user-carousel :users="me.likedBy" />
+        <UserCarousel :users="me.likedBy" />
 
         <h2 class="mt-3 mb-2 title">They saw my profile</h2>
-        <user-carousel :users="me.seenBy" />
+        <UserCarousel :users="me.seenBy" />
       </b-col>
     </b-row>
   </b-container>

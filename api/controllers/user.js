@@ -1,11 +1,11 @@
-import _ from 'lodash';
-import crypto from 'crypto';
-import nodeMailer from 'nodemailer';
-import { promisify } from 'util';
-import passport from 'passport';
-import validator from 'validator';
-import mailChecker from 'mailchecker';
-import User from '../models/User';
+const _ = require('lodash');
+const crypto = require('crypto');
+const nodeMailer = require('nodemailer');
+const { promisify } = require('util');
+const passport = require('passport');
+const validator = require('validator');
+const mailChecker = require('mailchecker');
+const User = require('../models/User');
 
 const randomBytesAsync = promisify(crypto.randomBytes);
 
@@ -52,12 +52,14 @@ exports.postLogin = (req, res, next) => {
  * GET /logout
  * Log out.
  */
-exports.logout = (req, res) => {
-  req.logout();
-  req.session.destroy((err) => {
-    if (err) console.log('Error : Failed to destroy the session during logout.', err);
-    req.user = null;
-    res.status(200).send('Success! You are logged out.');
+exports.logout = (req, res, next) => {
+  req.logout((err) => {
+    if (err) return next(err);
+    req.session.destroy((destroyError) => {
+      if (destroyError) return next(destroyError);
+      req.user = null;
+      res.status(200).send('Success! You are logged out.');
+    });
   });
 };
 
@@ -110,8 +112,7 @@ exports.postSignup = (req, res, next) => {
     lastName
   });
 
-  User.findOne({ $or: [{ email: emailValid }, { username: { $regex: new RegExp(username, 'i') } }] }, (err, existingUser) => {
-    if (err) { return next(err); }
+  User.findOne({ $or: [{ email: emailValid }, { username: { $regex: new RegExp(username, 'i') } }] }).exec().then((existingUser) => {
     if (existingUser) {
       if (existingUser.username
         && existingUser.username.toLowerCase() === username.toLowerCase()) {
@@ -119,16 +120,15 @@ exports.postSignup = (req, res, next) => {
       } else res.status(409).send('Account with that email address already exists.');
       return;
     }
-    user.save((err) => {
-      if (err) { return next(err); }
+    user.save().then(() => {
       req.logIn(user, (err) => {
         if (err) {
           return next(err);
         }
         res.send('Success! Account Created!');
       });
-    });
-  });
+    }, next);
+  }, next);
 };
 
 /**
@@ -168,8 +168,7 @@ exports.postUpdateProfile = (req, res, next) => {
   }
   req.body.email = validator.normalizeEmail(req.body.email, { gmail_remove_dots: false });
 
-  User.findById(req.user.id, (err, user) => {
-    if (err) { return next(err); }
+  User.findById(req.user.id).exec().then((user) => {
     if (user.email !== req.body.email) user.emailVerified = false;
     user.location = { type: 'Point', coordinates: [44, 43] };
     user.email = req.body.email || '';
@@ -181,18 +180,17 @@ exports.postUpdateProfile = (req, res, next) => {
     user.fameRating = req.body.fameRating || 4.3;
     user.gender = req.body.gender || '';
     user.interests = req.body.interests.split('#').filter((x) => x) || '';
-    user.save((err) => {
-      if (err) {
-        if (err.code === 11000) {
-          req.flash('errors', { msg: 'The email address or username you have entered is already associated with an account.' });
-          return res.redirect('/account');
-        }
-        return next(err);
-      }
+    user.save().then(() => {
       req.flash('success', { msg: 'Profile information has been updated.' });
       res.redirect('/account');
+    }, (err) => {
+      if (err.code === 11000) {
+        req.flash('errors', { msg: 'The email address or username you have entered is already associated with an account.' });
+        return res.redirect('/account');
+      }
+      return next(err);
     });
-  });
+  }, next);
 };
 
 /**
@@ -210,15 +208,13 @@ exports.postUpdatePassword = (req, res, next) => {
     return;
   }
 
-  User.findById(req.user.id, (err, user) => {
-    if (err) { return next(err); }
+  User.findById(req.user.id).exec().then((user) => {
     user.password = password;
-    user.save((err) => {
-      if (err) { return next(err); }
+    user.save().then(() => {
       res.send('Password has been changed.');
       return false;
-    });
-  });
+    }, next);
+  }, next);
 };
 
 /**
@@ -226,11 +222,12 @@ exports.postUpdatePassword = (req, res, next) => {
  * Delete user account.
  */
 exports.postDeleteAccount = (req, res, next) => {
-  User.deleteOne({ _id: req.user.id }, (err) => {
-    if (err) { return next(err); }
-    req.logout();
-    res.send('Your account has been deleted.');
-  });
+  User.deleteOne({ _id: req.user.id }).exec().then(() => {
+    req.logout((logoutError) => {
+      if (logoutError) return next(logoutError);
+      res.send('Your account has been deleted.');
+    });
+  }, next);
 };
 
 /**
@@ -247,8 +244,7 @@ exports.postOauthUnlink = (req, res, next) => {
     res.status(409).send(validationErrors);
     return;
   }
-  User.findById(req.user.id, (err, user) => {
-    if (err) { return next(err); }
+  User.findById(req.user.id).exec().then((user) => {
     user[provider.toLowerCase()] = undefined;
     const tokensWithoutProviderToUnlink = user.tokens.filter((token) =>
       token.kind !== provider.toLowerCase());
@@ -261,12 +257,11 @@ exports.postOauthUnlink = (req, res, next) => {
       return;
     }
     user.tokens = tokensWithoutProviderToUnlink;
-    user.save((err) => {
-      if (err) { return next(err); }
+    user.save().then(() => {
       res.send(`${_.startCase(_.toLower(provider))} account has been unlinked.`);
       return false;
-    });
-  });
+    }, next);
+  }, next);
 };
 
 /**
@@ -287,14 +282,14 @@ exports.getReset = (req, res, next) => {
   User
     .findOne({ passwordResetToken: req.params.token })
     .where('passwordResetExpires').gt(Date.now())
-    .exec((err, user) => {
-      if (err) { return next(err); }
+    .exec()
+    .then((user) => {
       if (!user) {
         res.status(409).send('Password reset token is invalid or has expired.');
         return;
       }
       res.send('good token :)');
-    });
+    }, next);
 };
 
 /**

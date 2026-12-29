@@ -52,6 +52,7 @@
 
 <script>
 export default {
+  name: "RegisterPage",
   data() {
     return {
       form: {

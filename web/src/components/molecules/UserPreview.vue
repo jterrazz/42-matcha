@@ -12,9 +12,7 @@
             {{ user.gender }}, {{ user.age }}yo
           </div>
         </b-col>
-        <b-col class="text-right">
-          S.
-        </b-col>
+        <b-col class="text-right"> S. </b-col>
       </b-row>
 
       <b-row class="my-3">
@@ -39,7 +37,10 @@
       <div v-else class="text-muted text-sm">No tags yet</div>
 
       <div class="d-flex pt-4">
-        <b-button class="font-weight-bold rounded-max flex-1 mr-3" @click="likeUser">
+        <b-button
+          class="font-weight-bold rounded-max flex-1 mr-3"
+          @click="likeUser"
+        >
           like
         </b-button>
         <b-button
@@ -61,15 +62,13 @@ export default {
   name: "UserPreview",
   components: { CenterImage },
   props: {
-    user: Object
+    user: { type: Object, required: true }
   },
-    methods: {
-      likeUser() {
-          this.$matchaAPI.likeUser(this.user.username).then(() => {
-
-          })
-      }
+  methods: {
+    likeUser() {
+      this.$matchaAPI.likeUser(this.user.username).then(() => {});
     }
+  }
 };
 </script>
 

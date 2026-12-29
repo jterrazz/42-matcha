@@ -4,10 +4,10 @@
       :class="{ 'pb-100': square }"
       :style="
         'background-image: url(\'' +
-          src +
-          '\'); background-size: cover; background-repeat: no-repeat; background-position: 50% 50%;'
+        src +
+        '\'); background-size: cover; background-repeat: no-repeat; background-position: 50% 50%;'
       "
-      style="left: 0; right: 0; bottom: 0; top: 0;"
+      style="left: 0; right: 0; bottom: 0; top: 0"
     ></div>
     <slot />
   </div>

@@ -15,24 +15,26 @@ import TheHeader from "./components/organisms/TheHeader";
 export default {
   name: "App",
   components: { TheHeader, TheFooter },
-  data: function() {
+  data: function () {
     return {
       isAuthPage: ["login", "register"].indexOf(this.$route.name) >= 0,
       gettingLocation: false,
-        location: null,
-        errorStr: null
+      location: null,
+      errorStr: null
     };
   },
-    created() {
-      // TODO Send position at app start
-      navigator.geolocation.getCurrentPosition(pos => {
-          this.gettingLocation = true;
-          this.location = pos;
-          console.log(pos)
-      }, err => {
-          this.errorStr = err.message;
-      })
-    }
+  created() {
+    // TODO Send position at app start
+    navigator.geolocation.getCurrentPosition(
+      pos => {
+        this.gettingLocation = true;
+        this.location = pos;
+      },
+      err => {
+        this.errorStr = err.message;
+      }
+    );
+  }
 };
 </script>
 
@@ -40,7 +42,8 @@ export default {
 @import "styles/_variables.scss";
 
 body,
-html {
+html,
+#root {
   height: 100%;
 }
 #app {

@@ -1,8 +1,7 @@
-import passport from 'passport';
-import refresh from 'passport-oauth2-refresh';
-import _ from 'lodash';
-import moment from 'moment';
-import User from '../models/User';
+const passport = require('passport');
+const refresh = require('passport-oauth2-refresh');
+const _ = require('lodash');
+const moment = require('moment');
 
 const { Strategy: LocalStrategy } = require('passport-local');
 const { Strategy: FacebookStrategy } = require('passport-facebook');
@@ -11,15 +10,16 @@ const { Strategy: GitHubStrategy } = require('passport-github2');
 const { OAuth2Strategy: GoogleStrategy } = require('passport-google-oauth');
 const { Strategy: LinkedInStrategy } = require('passport-linkedin-oauth2');
 const { Strategy: FortyTwoStrategy } = require('passport-42');
+const User = require('../models/User');
 
 passport.serializeUser((user, done) => {
   done(null, user.id);
 });
 
 passport.deserializeUser((id, done) => {
-  User.findById(id, (err, user) => {
-    done(err, user);
-  });
+  User.findById(id).exec().then((user) => {
+    done(null, user);
+  }, done);
 });
 
 function randomUsername(length) {
@@ -36,8 +36,7 @@ function randomUsername(length) {
  * Sign in using username and Password.
  */
 passport.use(new LocalStrategy({ usernameField: 'username' }, (username, password, done) => {
-  User.findOne({ username }, (err, user) => {
-    if (err) { return done(err); }
+  User.findOne({ username }).exec().then((user) => {
     if (!user) {
       return done(null, false, { msg: `Username ${username} not found.` });
     }
@@ -51,7 +50,7 @@ passport.use(new LocalStrategy({ usernameField: 'username' }, (username, passwor
       }
       return done(null, false, { msg: 'Invalid username or password.' });
     });
-  });
+  }, done);
 }));
 
 /**
@@ -65,32 +64,28 @@ passport.use(new FacebookStrategy({
   passReqToCallback: true
 }, (req, accessToken, refreshToken, profile, done) => {
   if (req.user) {
-    User.findOne({ facebook: profile.id }, (err, existingUser) => {
-      if (err) { return done(err); }
+    User.findOne({ facebook: profile.id }).exec().then((existingUser) => {
       if (existingUser) {
         return done(null, existingUser);
       }
-      User.findById(req.user.id, (err, user) => {
-        if (err) { return done(err); }
+      User.findById(req.user.id).exec().then((user) => {
         user.facebook = profile.id;
         user.tokens.push({ kind: 'facebook', accessToken });
         user.firstName = user.firstName || profile.name.givenName;
         user.lastName = user.lastName || profile.name.familyName;
         user.gender = user.gender || profile._json.gender;
         user.picture = user.picture || `https://graph.facebook.com/${profile.id}/picture?type=large`;
-        user.save((err) => {
-          done(err, user);
-        });
-      });
-    });
+        user.save().then(() => {
+          done(null, user);
+        }, done);
+      }, done);
+    }, done);
   } else {
-    User.findOne({ facebook: profile.id }, (err, existingUser) => {
-      if (err) { return done(err); }
+    User.findOne({ facebook: profile.id }).exec().then((existingUser) => {
       if (existingUser) {
         return done(null, existingUser);
       }
-      User.findOne({ email: profile._json.email }, (err, existingEmailUser) => {
-        if (err) { return done(err); }
+      User.findOne({ email: profile._json.email }).exec().then((existingEmailUser) => {
         if (existingEmailUser) {
           existingEmailUser.facebook = profile.id;
           existingEmailUser.tokens.push({ kind: 'facebook', accessToken });
@@ -98,9 +93,9 @@ passport.use(new FacebookStrategy({
           existingEmailUser.lastName = existingEmailUser.lastName || profile.name.familyName;
           existingEmailUser.gender = existingEmailUser.gender || profile._json.gender;
           existingEmailUser.picture = existingEmailUser.picture || `https://graph.facebook.com/${profile.id}/picture?type=large`;
-          existingEmailUser.save((err) => {
-            done(err, existingEmailUser);
-          });
+          existingEmailUser.save().then(() => {
+            done(null, existingEmailUser);
+          }, done);
         } else {
           const user = new User();
           user.email = profile._json.email;
@@ -111,12 +106,12 @@ passport.use(new FacebookStrategy({
           user.lastName = profile.name.familyName;
           user.gender = profile._json.gender;
           user.picture = `https://graph.facebook.com/${profile.id}/picture?type=large`;
-          user.save((err) => {
-            done(err, user);
-          });
+          user.save().then(() => {
+            done(null, user);
+          }, done);
         }
-      });
-    });
+      }, done);
+    }, done);
   }
 }));
 
@@ -131,38 +126,35 @@ passport.use(new GitHubStrategy({
   scope: ['user:email']
 }, (req, accessToken, refreshToken, profile, done) => {
   if (req.user) {
-    User.findOne({ github: profile.id }, (err, existingUser) => {
+    User.findOne({ github: profile.id }).exec().then((existingUser) => {
       if (existingUser) {
-        done(err, existingUser);
+        done(null, existingUser);
       } else {
-        User.findById(req.user.id, (err, user) => {
-          if (err) { return done(err); }
+        User.findById(req.user.id).exec().then((user) => {
           user.github = profile.id;
           user.tokens.push({ kind: 'github', accessToken });
           user.fisrtName = user.fisrtName || profile.displayName;
           user.picture = user.picture || profile._json.avatar_url;
-          user.save((err) => {
-            done(err, user);
-          });
-        });
+          user.save().then(() => {
+            done(null, user);
+          }, done);
+        }, done);
       }
-    });
+    }, done);
   } else {
-    User.findOne({ github: profile.id }, (err, existingUser) => {
-      if (err) { return done(err); }
+    User.findOne({ github: profile.id }).exec().then((existingUser) => {
       if (existingUser) {
         return done(null, existingUser);
       }
-      User.findOne({ email: profile._json.email }, (err, existingEmailUser) => {
-        if (err) { return done(err); }
+      User.findOne({ email: profile._json.email }).exec().then((existingEmailUser) => {
         if (existingEmailUser) {
           existingEmailUser.github = profile.id;
           existingEmailUser.tokens.push({ kind: 'github', accessToken });
           existingEmailUser.fisrtName = existingEmailUser.fisrtName || profile.displayName;
           existingEmailUser.picture = existingEmailUser.picture || profile._json.avatar_url;
-          existingEmailUser.save((err) => {
-            done(err, existingEmailUser);
-          });
+          existingEmailUser.save().then(() => {
+            done(null, existingEmailUser);
+          }, done);
         } else {
           const user = new User();
           user.email = _.get(_.orderBy(profile.emails, ['primary', 'verified'], ['desc', 'desc']), [0, 'value'], null);
@@ -171,12 +163,12 @@ passport.use(new GitHubStrategy({
           user.username = randomUsername(10);
           user.firstName = profile.displayName;
           user.picture = profile._json.avatar_url;
-          user.save((err) => {
-            done(err, user);
-          });
+          user.save().then(() => {
+            done(null, user);
+          }, done);
         }
-      });
-    });
+      }, done);
+    }, done);
   }
 }));
 
@@ -190,27 +182,23 @@ passport.use(new TwitterStrategy({
   passReqToCallback: true
 }, (req, accessToken, tokenSecret, profile, done) => {
   if (req.user) {
-    User.findOne({ twitter: profile.id }, (err, existingUser) => {
-      if (err) { return done(err); }
+    User.findOne({ twitter: profile.id }).exec().then((existingUser) => {
       if (existingUser) {
-        done(err, existingUser);
+        done(null, existingUser);
       } else {
-        User.findById(req.user.id, (err, user) => {
-          if (err) { return done(err); }
+        User.findById(req.user.id).exec().then((user) => {
           user.twitter = profile.id;
           user.tokens.push({ kind: 'twitter', accessToken, tokenSecret });
           user.firstName = user.firstName || profile.displayName;
           user.picture = user.picture || profile._json.profile_image_url_https;
-          user.save((err) => {
-            if (err) { return done(err); }
-            done(err, user);
-          });
-        });
+          user.save().then(() => {
+            done(null, user);
+          }, done);
+        }, done);
       }
-    });
+    }, done);
   } else {
-    User.findOne({ twitter: profile.id }, (err, existingUser) => {
-      if (err) { return done(err); }
+    User.findOne({ twitter: profile.id }).exec().then((existingUser) => {
       if (existingUser) {
         return done(null, existingUser);
       }
@@ -221,10 +209,10 @@ passport.use(new TwitterStrategy({
       user.username = randomUsername(10);
       user.firstName = profile.displayName;
       user.picture = profile._json.profile_image_url_https;
-      user.save((err) => {
-        done(err, user);
-      });
-    });
+      user.save().then(() => {
+        done(null, user);
+      }, done);
+    }, done);
   }
 }));
 
@@ -238,13 +226,11 @@ const googleStrategyConfig = new GoogleStrategy({
   passReqToCallback: true
 }, (req, accessToken, refreshToken, params, profile, done) => {
   if (req.user) {
-    User.findOne({ google: profile.id }, (err, existingUser) => {
-      if (err) { return done(err); }
+    User.findOne({ google: profile.id }).exec().then((existingUser) => {
       if (existingUser && (existingUser.id !== req.user.id)) {
-        done(err, existingUser);
+        done(null, existingUser);
       } else {
-        User.findById(req.user.id, (err, user) => {
-          if (err) { return done(err); }
+        User.findById(req.user.id).exec().then((user) => {
           user.google = profile.id;
           user.tokens.push({
             kind: 'google',
@@ -256,20 +242,18 @@ const googleStrategyConfig = new GoogleStrategy({
           user.lastName = user.lastName || profile._json.family_name;
           user.gender = user.gender || profile._json.gender;
           user.picture = user.picture || profile._json.picture;
-          user.save((err) => {
-            done(err, user);
-          });
-        });
+          user.save().then(() => {
+            done(null, user);
+          }, done);
+        }, done);
       }
-    });
+    }, done);
   } else {
-    User.findOne({ google: profile.id }, (err, existingUser) => {
-      if (err) { return done(err); }
+    User.findOne({ google: profile.id }).exec().then((existingUser) => {
       if (existingUser) {
         return done(null, existingUser);
       }
-      User.findOne({ email: profile.emails[0].value }, (err, existingEmailUser) => {
-        if (err) { return done(err); }
+      User.findOne({ email: profile.emails[0].value }).exec().then((existingEmailUser) => {
         if (existingEmailUser) {
           existingEmailUser.google = profile.id;
           existingEmailUser.tokens.push({
@@ -282,9 +266,9 @@ const googleStrategyConfig = new GoogleStrategy({
           existingEmailUser.lastName = existingEmailUser.lastName || profile._json.family_name;
           existingEmailUser.gender = existingEmailUser.gender || profile._json.gender;
           existingEmailUser.picture = existingEmailUser.picture || profile._json.picture;
-          existingEmailUser.save((err) => {
-            done(err, existingEmailUser);
-          });
+          existingEmailUser.save().then(() => {
+            done(null, existingEmailUser);
+          }, done);
         } else {
           const user = new User();
           user.email = profile.emails[0].value;
@@ -300,12 +284,12 @@ const googleStrategyConfig = new GoogleStrategy({
           user.lastName = profile._json.family_name;
           user.gender = profile._json.gender;
           user.picture = profile._json.picture;
-          user.save((err) => {
-            done(err, user);
-          });
+          user.save().then(() => {
+            done(null, user);
+          }, done);
         }
-      });
-    });
+      }, done);
+    }, done);
   }
 });
 passport.use('google', googleStrategyConfig);
@@ -322,43 +306,37 @@ passport.use(new LinkedInStrategy({
   passReqToCallback: true
 }, (req, accessToken, refreshToken, profile, done) => {
   if (req.user) {
-    User.findOne({ linkedin: profile.id }, (err, existingUser) => {
-      if (err) { return done(err); }
+    User.findOne({ linkedin: profile.id }).exec().then((existingUser) => {
       if (existingUser) {
-        done(err, existingUser);
+        done(null, existingUser);
       } else {
-        User.findById(req.user.id, (err, user) => {
-          if (err) { return done(err); }
+        User.findById(req.user.id).exec().then((user) => {
           user.linkedin = profile.id;
           user.tokens.push({ kind: 'linkedin', accessToken });
           user.firstName = user.firstName || profile.name.givenName;
           user.lastName = user.lastName || profile.name.familyName;
           user.picture = user.picture || profile.photos[3].value;
-          user.save((err) => {
-            if (err) { return done(err); }
-            done(err, user);
-          });
-        });
+          user.save().then(() => {
+            done(null, user);
+          }, done);
+        }, done);
       }
-    });
+    }, done);
   } else {
-    User.findOne({ linkedin: profile.id }, (err, existingUser) => {
-      if (err) { return done(err); }
+    User.findOne({ linkedin: profile.id }).exec().then((existingUser) => {
       if (existingUser) {
         return done(null, existingUser);
       }
-      User.findOne({ email: profile.emails[0].value }, (err, existingEmailUser) => {
-        if (err) { return done(err); }
+      User.findOne({ email: profile.emails[0].value }).exec().then((existingEmailUser) => {
         if (existingEmailUser) {
           existingEmailUser.linkedin = profile.id;
           existingEmailUser.tokens.push({ kind: 'linkedin', accessToken });
           existingEmailUser.firstName = existingEmailUser.firstName || profile.name.givenName;
           existingEmailUser.lastName = existingEmailUser.lastName || profile.name.familyName;
           existingEmailUser.picture = existingEmailUser.picture || profile.photos[3].value;
-          existingEmailUser.save((err) => {
-            if (err) { return done(err); }
-            done(err, existingEmailUser);
-          });
+          existingEmailUser.save().then(() => {
+            done(null, existingEmailUser);
+          }, done);
         } else {
           const user = new User();
           user.linkedin = profile.id;
@@ -368,12 +346,12 @@ passport.use(new LinkedInStrategy({
           user.firstName = profile.name.givenName;
           user.lastName = profile.name.familyName;
           user.picture = user.picture || profile.photos[3].value;
-          user.save((err) => {
-            done(err, user);
-          });
+          user.save().then(() => {
+            done(null, user);
+          }, done);
         }
-      });
-    });
+      }, done);
+    }, done);
   }
 }));
 
@@ -385,26 +363,22 @@ passport.use(new FortyTwoStrategy({
   clientSecret: process.env.FORTYTWO_APP_SECRET,
   callbackURL: '/auth/42/callback',
 }, (accessToken, refreshToken, profile, done) => {
-  User.findOne({ intra42: profile.id }, (err, existingUser) => {
-    if (err) { return done(err); }
+  User.findOne({ intra42: profile.id }).exec().then((existingUser) => {
     if (existingUser) {
       return done(null, existingUser);
     }
-    User.findOne({ email: profile.emails[0].value }, (err, existingEmailUser) => {
-      if (err) { return done(err); }
+    User.findOne({ email: profile.emails[0].value }).exec().then((existingEmailUser) => {
       if (existingEmailUser) {
-        User.findById(existingEmailUser.id, (err, user) => {
-          if (err) { return done(err); }
+        User.findById(existingEmailUser.id).exec().then((user) => {
           user.intra42 = profile.id;
           user.tokens.push({ kind: 'intra42', accessToken });
           user.firstName = user.firstName || profile.name.givenName;
           user.lastName = user.lastName || profile.name.familyName;
           user.picture = user.picture || profile.photos[0].value;
-          user.save((err) => {
-            if (err) { return done(err); }
-            done(err, user);
-          });
-        });
+          user.save().then(() => {
+            done(null, user);
+          }, done);
+        }, done);
       } else {
         const user = new User();
         user.intra42 = profile.id;
@@ -414,12 +388,12 @@ passport.use(new FortyTwoStrategy({
         user.firstName = profile.name.givenName;
         user.lastName = profile.name.familyName;
         user.picture = user.picture || profile.photos[0].value;
-        user.save((err) => {
-          done(err, user);
-        });
+        user.save().then(() => {
+          done(null, user);
+        }, done);
       }
-    });
-  });
+    }, done);
+  }, done);
 }));
 
 /**
@@ -445,7 +419,7 @@ exports.isAuthorized = (req, res, next) => {
           res.redirect(`/auth/${provider}`);
         } else {
           refresh.requestNewAccessToken(`${provider}`, token.refreshToken, (err, accessToken, refreshToken, params) => {
-            User.findById(req.user.id, (err, user) => {
+            User.findById(req.user.id).exec().then((user) => {
               user.tokens.some((tokenObject) => {
                 if (tokenObject.kind === provider) {
                   tokenObject.accessToken = accessToken;
@@ -456,11 +430,10 @@ exports.isAuthorized = (req, res, next) => {
               });
               req.user = user;
               user.markModified('tokens');
-              user.save((err) => {
-                if (err) console.log(err);
+              user.save().then(() => {
                 next();
-              });
-            });
+              }, next);
+            }, next);
           });
         }
       } else {

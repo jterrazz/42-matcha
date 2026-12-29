@@ -1,6 +1,6 @@
-import bCrypt from 'bcrypt';
-import crypto from 'crypto';
-import mongoose from 'mongoose';
+const bCrypt = require('bcrypt');
+const crypto = require('crypto');
+const mongoose = require('mongoose');
 
 const userSchema = new mongoose.Schema({
   email: { type: String, unique: true },
@@ -51,17 +51,10 @@ const userSchema = new mongoose.Schema({
 /**
  * Password hash middleware.
  */
-userSchema.pre('save', function save(next) {
-  const user = this;
-  if (!user.isModified('password')) { return next(); }
-  bCrypt.genSalt(10, (err, salt) => {
-    if (err) { return next(err); }
-    bCrypt.hash(user.password, salt, (err, hash) => {
-      if (err) { return next(err); }
-      user.password = hash;
-      next();
-    });
-  });
+userSchema.pre('save', async function save() {
+  if (this.isModified('password')) {
+    this.password = await bCrypt.hash(this.password, 10);
+  }
 });
 
 /**

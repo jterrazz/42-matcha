@@ -85,9 +85,10 @@
 </template>
 
 <script>
-import { mapActions } from 'vuex'
+import { mapActions } from "vuex";
 
 export default {
+  name: "LoginPage",
   data() {
     return {
       form: {
@@ -100,7 +101,7 @@ export default {
     ...mapActions(["auth/login"]),
     onSubmit(e) {
       e.preventDefault();
-      this["auth/login"](this.form).catch(err => console.error(err));
+      return this["auth/login"](this.form);
       // this.$router.push({ name: "home" });
     },
     onReset(evt) {

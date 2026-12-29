@@ -1,5 +1,5 @@
 <template>
-  <b-container class="p-5">
+  <b-container v-if="me.infos" class="p-5">
     <b-row>
       <b-col md="3">
         <ContactsList :contacts="me.contacts"></ContactsList>
@@ -13,7 +13,7 @@
         <div class="d-flex flex-column py-2">
           <TextBubble
             v-for="m in messages"
-            :key="m.id"
+            :key="m.datetime"
             :message="m.text"
             :me="me.infos.id === m.userId"
           />
@@ -41,7 +41,7 @@ export default {
   },
   data: () => ({
     contacts: null,
-    messages: null
+    messages: []
   }),
   computed: mapState({
     me: state => state.auth.me
@@ -49,14 +49,18 @@ export default {
   mounted() {
     this.$store.dispatch("auth/fetchMeIfNeeded");
     this.$store.dispatch("auth/fetchMyContacts");
-    this.$matchaAPI
+    if (!this.$route.params.username) return;
+    return this.$matchaAPI
       .getMessages(this.$route.params.username)
-      .then(({ data }) => (this.messages = data.messages))
-      .catch(console.error);
+      .then(({ data }) => (this.messages = data.messages));
   },
   methods: {
-    sendMessage: function(msg) {
-      this.messages.push({ text: msg, userId: this.me.id });
+    sendMessage: function (msg) {
+      this.messages.push({
+        text: msg,
+        userId: this.me.infos.id,
+        datetime: Date.now()
+      });
     }
   }
 };

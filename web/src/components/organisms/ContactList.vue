@@ -5,14 +5,14 @@
       <div class="dropdown-divider" />
       <ContactRow
         v-for="c in contacts"
+        :key="c.username"
+        :username="c.username"
         :name="`${c.firstName} ${c.lastName}`"
         :last-message="c.lastMessage"
         class="mt-3"
       ></ContactRow>
     </div>
-    <div v-else class="text-muted">
-      No contacts yet
-    </div>
+    <div v-else class="text-muted">No contacts yet</div>
   </nav>
 </template>
 
@@ -25,7 +25,7 @@ export default {
     ContactRow
   },
   props: {
-    contacts: { type: Array }
+    contacts: { type: Array, default: () => [] }
   }
 };
 </script>

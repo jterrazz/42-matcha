@@ -1,17 +1,14 @@
-import Vue from "vue";
+import { createApp } from "vue";
 
 import App from "./App.vue";
 import router from "./router";
 import store from "./store";
-import "./styles";
+import installStyles from "./styles";
 import matchaAPI from "./services/matcha-api";
-// import matchaSocket from "./services/matcha-socket";
 
-Vue.prototype.$matchaAPI = matchaAPI;
-// Vue.prototype.$matchaSocket = matchaSocket;
-
-new Vue({
-  render: h => h(App),
-  store,
-  router
-}).$mount("#app");
+const app = createApp(App);
+app.config.globalProperties.$matchaAPI = matchaAPI;
+app.use(store);
+app.use(router);
+app.use(installStyles);
+app.mount("#root");
